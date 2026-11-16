@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,6 +27,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,8 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import com.example.grouplife11.Event
+import com.example.grouplife11.FirebaseDB
 import com.example.grouplife11.R.drawable
 import com.example.grouplife11.Screens
+import com.example.grouplife11.User
+import com.google.android.play.integrity.internal.b
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
@@ -50,22 +59,45 @@ fun ProfileScreen (
     navController : NavHostController
 ) {
     // taken from Firebase docs
-    val user = Firebase.auth.currentUser
+    val firebaseUser = Firebase.auth.currentUser
     var name : String?
     var email : String?
+    var address: String = ""
+    var nickname: String = ""
+    var bio: String = ""
 
     // initializing name and email based on existence of user
-    if (user != null) {
-        name = user.displayName
-        email = user.email
+    if (firebaseUser != null) {
+        name = firebaseUser.displayName
+        email = firebaseUser.email
     } else {
         name = ""
         email = ""
     }
-    // the email is somehow pulling wrong...
 
+    val userList = remember { mutableStateListOf<User>() }
+
+    LaunchedEffect(Unit) {
+        FirebaseDB.getUsers {
+            userList.clear()
+            userList.addAll(it)
+        }
+    }
+
+    for ( user in userList) {
+        if (user.email == email) {
+            name = user.name
+            address = user.address
+            nickname = user.nickname
+            bio = user.bio
+        }
+    }
+
+
+    // profile image not working...
+    // hoped it would pull from Google sign in, but I think there's a disconnect.
     val profileImage = ImageRequest.Builder(LocalContext.current)
-        .data(user?.photoUrl).build()
+        .data(firebaseUser?.photoUrl).build()
 
     Scaffold(
         topBar = {
@@ -74,7 +106,19 @@ fun ProfileScreen (
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Blue,
                     titleContentColor = Color.White
-                )
+                ),
+                actions = {
+                    TextButton(
+                        onClick = {navController.navigate(Screens.EditProfileScreen.name)},
+                        Modifier.width(60.dp).height(50.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = drawable.edit),
+                            contentDescription = "edit button",
+                            contentScale = ContentScale.FillBounds
+                        )
+                    }
+                }
             )
 
         }
@@ -83,11 +127,11 @@ fun ProfileScreen (
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background((Color.White))
+                .background(Color.White)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 //This profile image is not showing up
@@ -99,9 +143,7 @@ fun ProfileScreen (
             }
             Spacer(Modifier.height(8.dp))
             Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -109,6 +151,12 @@ fun ProfileScreen (
                     Text(text = "Name: $name")
                     Spacer(Modifier.height(4.dp))
                     Text(text = "Email Address: $email")
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = "Address: $address")
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = "Nickname: $nickname")
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = "Biography: $bio")
                 }
             }
 

@@ -72,10 +72,12 @@ fun AddScreen (
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize()
-                .background(Color.White).padding(padding)
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             OutlinedTextField(
                 value = title,

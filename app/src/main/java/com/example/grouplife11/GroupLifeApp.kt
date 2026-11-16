@@ -50,6 +50,7 @@ import com.example.grouplife11.ui.ProfileScreen
 import com.example.grouplife11.ui.StartScreen
 import com.example.grouplife11.ui.AddScreen
 import com.example.grouplife11.ui.DetailScreen
+import com.example.grouplife11.ui.EditProfileScreen
 import com.example.grouplife11.ui.SignUp
 import com.example.grouplife11.ui.theme.GroupLife11Theme
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
@@ -66,7 +67,8 @@ enum class Screens() {
     HomeScreen,
     AddScreen,
     SignUp,
-    DetailScreen
+    DetailScreen,
+    EditProfileScreen
 }
 
 @Composable
@@ -96,6 +98,9 @@ fun GroupLifeApp() {
         }
         composable (route = Screens.DetailScreen.name) {
             DetailScreen(navController)
+        }
+        composable (route = Screens.EditProfileScreen.name){
+            EditProfileScreen(navController)
         }
     }
 }

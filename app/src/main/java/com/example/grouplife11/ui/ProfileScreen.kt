@@ -60,23 +60,17 @@ fun ProfileScreen (
 ) {
     // taken from Firebase docs
     val firebaseUser = Firebase.auth.currentUser
-    var name : String?
-    var email : String?
-    var address: String = ""
-    var nickname: String = ""
-    var bio: String = ""
+    var profileUser = User()
+    val email : String?
 
     // initializing name and email based on existence of user
     if (firebaseUser != null) {
-        name = firebaseUser.displayName
         email = firebaseUser.email
     } else {
-        name = ""
         email = ""
     }
 
     val userList = remember { mutableStateListOf<User>() }
-
     LaunchedEffect(Unit) {
         FirebaseDB.getUsers {
             userList.clear()
@@ -84,12 +78,9 @@ fun ProfileScreen (
         }
     }
 
-    for ( user in userList) {
+    for ( user in userList ) {
         if (user.email == email) {
-            name = user.name
-            address = user.address
-            nickname = user.nickname
-            bio = user.bio
+            profileUser = user
         }
     }
 
@@ -143,24 +134,41 @@ fun ProfileScreen (
             }
             Spacer(Modifier.height(8.dp))
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().padding(5.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(text = "Name: $name")
+                // Changing this into two columns for more space!
+                Column (
+                    verticalArrangement = Arrangement.Center
+                ){
+                    Text(text = "Name:")
                     Spacer(Modifier.height(4.dp))
-                    Text(text = "Email Address: $email")
+                    Text(text = "Email:")
                     Spacer(Modifier.height(4.dp))
-                    Text(text = "Address: $address")
+                    Text(text = "Address:")
                     Spacer(Modifier.height(4.dp))
-                    Text(text = "Nickname: $nickname")
+                    Text(text = "Nickname:")
                     Spacer(Modifier.height(4.dp))
-                    Text(text = "Biography: $bio")
+                    Text(text = "Biography:")
+                }
+                Spacer(Modifier.padding(8.dp))
+                Column (
+                    verticalArrangement = Arrangement.Center
+                ){
+                    Text(text = profileUser.name)
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = profileUser.email)
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = profileUser.address)
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = profileUser.nickname)
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = profileUser.bio)
                 }
             }
 
-
+            Spacer(Modifier.height(8.dp))
 
             TextButton(onClick = {
                 navController.navigate(Screens.HomeScreen.name) {

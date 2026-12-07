@@ -23,7 +23,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,17 +40,48 @@ import com.example.grouplife11.Event
 import com.example.grouplife11.FirebaseDB
 import com.example.grouplife11.R.drawable
 import com.example.grouplife11.Screens
+import com.example.grouplife11.User
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddScreen (
     navController: NavHostController
 ) {
+    //creating variables for event
     var title by remember { mutableStateOf("")}
     var host by remember { mutableStateOf("")}
     var location by remember { mutableStateOf("")}
     var startTime by remember { mutableStateOf("")}
+    var description by remember { mutableStateOf("")}
     val context = LocalContext.current
+
+    //creating variables to bring in User data for event
+    val userList = remember { mutableStateListOf<User>() }
+    val user = Firebase.auth.currentUser
+    var name : String = ""
+    var email : String?
+    var address: String = ""
+
+    if (user != null){
+        email = user.email
+    }else
+        email = ""
+
+    LaunchedEffect(Unit) {
+        FirebaseDB.getUsers {
+            userList.clear()
+            userList.addAll(it)
+        }
+    }
+
+    for ( user in userList ) {
+        if (user.email == email) {
+            name = user.name
+            address = user.address
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -82,9 +115,10 @@ fun AddScreen (
             OutlinedTextField(
                 value = title,
                 onValueChange = {title = it},
-                label = {Text("Enter your event title")},
+                label = {Text("Event Title")},
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                placeholder = {Text("My Event")}
             )
 
             Spacer(Modifier.height(12.dp))
@@ -92,9 +126,10 @@ fun AddScreen (
             OutlinedTextField(
                 value = host,
                 onValueChange = {host = it},
-                label = {Text("Enter the event host")},
+                label = {Text("Event Host")},
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                placeholder = {Text(name)}
             )
 
             Spacer(Modifier.height(12.dp))
@@ -102,9 +137,10 @@ fun AddScreen (
             OutlinedTextField(
                 value = location,
                 onValueChange = {location = it},
-                label = {Text("Enter your event location")},
+                label = {Text("Event Location")},
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                placeholder = {Text(address)}
             )
 
             Spacer(Modifier.height(12.dp))
@@ -112,15 +148,27 @@ fun AddScreen (
             OutlinedTextField(
                 value = startTime,
                 onValueChange = {startTime = it},
-                label = {Text("Enter your event start time")},
+                label = {Text("Event Start Time")},
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                placeholder = {Text("10:00am")}
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = {description = it},
+                label = {Text("Event Description")},
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                placeholder = {Text("${name.trim()}'s event")}
             )
 
             Spacer(Modifier.height(16.dp))
 
             Button(onClick = {
-                FirebaseDB.addEvent(Event("", title, host, location, startTime))
+                FirebaseDB.addEvent(Event("", title, host, location, startTime, description))
                 navController.popBackStack()
                 Toast.makeText(context, "Event Saved", Toast.LENGTH_SHORT).show()
             }, modifier = Modifier.fillMaxWidth()

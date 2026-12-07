@@ -54,6 +54,9 @@ import com.example.grouplife11.FirebaseDB
 import com.example.grouplife11.R
 import com.example.grouplife11.R.drawable
 import com.example.grouplife11.Screens
+import com.example.grouplife11.User
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,13 +65,43 @@ fun HomeScreen (
     navController: NavHostController
 ) {
     val events = remember { mutableStateListOf<Event>() }
-
     LaunchedEffect(Unit) {
         FirebaseDB.getEvents {
             events.clear()
             events.addAll(it)
         }
     }
+    // taken from profile page
+    val firebaseUser = Firebase.auth.currentUser
+    var homeUser = User()
+    val email : String?
+
+    // initializing name and email based on existence of user
+    if (firebaseUser != null) {
+        email = firebaseUser.email
+    } else {
+        email = ""
+    }
+
+    val userList = remember { mutableStateListOf<User>() }
+    LaunchedEffect(Unit) {
+        FirebaseDB.getUsers {
+            userList.clear()
+            userList.addAll(it)
+        }
+    }
+
+    for ( user in userList ) {
+        if (user.email == email) {
+            homeUser = user
+        }
+    }
+
+    // Now that we've found our user from the list of users in Firebase,
+    // I want to populate the events within the home screen with colored backgrounds
+    // in relation to the RSVP lists inside the user's properties.
+
+
 
     Scaffold(
         topBar = {
@@ -111,7 +144,8 @@ fun HomeScreen (
                         modifier = Modifier
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                             .fillMaxWidth()
-                            .clickable {navController.navigate(Screens.DetailScreen.name)},
+                            //new parameterized navigation!!
+                            .clickable {navController.navigate("${Screens.DetailScreen.name}/${event.title}")},
                         elevation = CardDefaults.cardElevation(4.dp),
                         colors = CardDefaults.cardColors(Color.White),
                         shape = RoundedCornerShape(12.dp)

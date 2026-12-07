@@ -2,6 +2,7 @@ package com.example.grouplife11.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
@@ -22,6 +24,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,14 +39,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.grouplife11.Event
+import com.example.grouplife11.FirebaseDB
 import com.example.grouplife11.R.drawable
 import com.example.grouplife11.Screens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen (
+    title: String,
     navController: NavHostController
 ) {
+
+    val events = remember { mutableStateListOf<Event>() }
+    var detailEvent = Event()
+    LaunchedEffect(Unit) {
+        FirebaseDB.getEvents {
+            events.clear()
+            events.addAll(it)
+        }
+    }
+    for (e in events) {
+        if (e.title == title) {
+            // Initializing the event which will be detailed in the page.
+            detailEvent = e
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -70,6 +94,92 @@ fun DetailScreen (
                 .fillMaxSize()
                 .background((Color.White))
         ) {
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Changing this into two columns for more space!
+                Column {
+                    Text(text = "Title:")
+                }
+                Spacer(Modifier.padding(8.dp))
+                Column (
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    Text(text = detailEvent.title)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Changing this into two columns for more space!
+                Column {
+                    Text(text = "Host:")
+                }
+                Spacer(Modifier.padding(8.dp))
+                Column (
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    Text(text = detailEvent.host)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Changing this into two columns for more space!
+                Column {
+                    Text(text = "Location:")
+                }
+                Spacer(Modifier.padding(8.dp))
+                Column (
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    Text(text = detailEvent.location)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Changing this into two columns for more space!
+                Column {
+                    Text(text = "Start Time:")
+                }
+                Spacer(Modifier.padding(8.dp))
+                Column (
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    Text(text = detailEvent.startTime)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Changing this into two columns for more space!
+                Column {
+                    Text(text = "Description:")
+                }
+                Spacer(Modifier.padding(8.dp))
+                Column (
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    Text(text = detailEvent.description)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             TextButton(onClick = {
                 navController.navigate(Screens.HomeScreen.name) {
                     popUpTo(Screens.DetailScreen.name) { inclusive = true }

@@ -96,8 +96,14 @@ fun GroupLifeApp() {
         composable (route = Screens.SignUp.name) {
             SignUp(navController)
         }
-        composable (route = Screens.DetailScreen.name) {
-            DetailScreen(navController)
+        composable (route = "${Screens.DetailScreen.name}/{title}") { entry ->
+            // getting Event title from route
+            val title = entry.arguments?.getString("title")
+            //null check
+            title?.let { eventTitle ->
+                DetailScreen(eventTitle, navController)
+            }
+
         }
         composable (route = Screens.EditProfileScreen.name){
             EditProfileScreen(navController)

@@ -1,5 +1,6 @@
 package com.example.grouplife11.ui
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import com.example.grouplife11.User
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
+@SuppressLint("MutableCollectionMutableState")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditProfileScreen (
@@ -46,6 +48,8 @@ fun EditProfileScreen (
     var address by remember { mutableStateOf("") }
     var nickname by remember { mutableStateOf("") }
     var bio by remember { mutableStateOf("") }
+    var rsvpYes by remember { mutableStateOf(mutableListOf("")) }
+    var rsvpNo by remember { mutableStateOf(mutableListOf("")) }
 
     if (user != null){
         email = user.email
@@ -70,6 +74,7 @@ fun EditProfileScreen (
                 .background(Color.White)
                 .padding(horizontal = 20.dp, vertical = 10.dp)
         ) {
+            Text(text = "Email Address: $email")
             OutlinedTextField(
                 value = name,
                 onValueChange = {name = it},
@@ -77,8 +82,6 @@ fun EditProfileScreen (
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp)
             )
-            Spacer(Modifier.height(4.dp))
-            Text(text = "Email Address: $email")
             Spacer(Modifier.height(4.dp))
             OutlinedTextField(
                 value = address,
@@ -115,7 +118,9 @@ fun EditProfileScreen (
             Spacer(Modifier.height(4.dp))
 
             Button(onClick = {
-                FirebaseDB.addUser(User("", name, address, email!!, nickname, bio))
+                //This line crashes the app for some reason.
+                //FirebaseDB.removeUser(email!!)
+                FirebaseDB.addUser(User("", name, address, email!!, nickname, bio, rsvpYes, rsvpNo))
                 navController.popBackStack()
                 Toast.makeText(context, "Profile Saved", Toast.LENGTH_SHORT).show()
             }, modifier = Modifier.fillMaxWidth()

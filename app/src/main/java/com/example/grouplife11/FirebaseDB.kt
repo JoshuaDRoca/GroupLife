@@ -22,6 +22,11 @@ object FirebaseDB {
         db_users.child(id).setValue(user.copy(id = id))
     }
 
+    // just in case...
+    fun removeUser(email: String) {
+        db_users.child("users").child(email).removeValue()
+    }
+
     fun getEvents(onDataChange: (List<Event>) -> Unit) {
         db_events.addValueEventListener(object: ValueEventListener {
 
@@ -44,7 +49,7 @@ object FirebaseDB {
     fun getUsers(onDataChange: (List<User>) -> Unit) {
         db_users.addValueEventListener(object: ValueEventListener {
 
-            //retrieve all available events from current snapshot of the database
+
             override fun onDataChange(snapshot: DataSnapshot) {
                 val userList = mutableListOf<User>()
                 snapshot.children.forEach {

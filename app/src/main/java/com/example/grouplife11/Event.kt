@@ -5,5 +5,6 @@ data class Event(
     val title: String = "",
     val host: String = "",
     val location: String = "",
-    val startTime: String = ""
+    val startTime: String = "",
+    val description: String = ""
 )

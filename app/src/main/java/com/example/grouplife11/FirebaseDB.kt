@@ -19,6 +19,7 @@ object FirebaseDB {
 
     fun addUser(user: User) {
         val id = db_users.push().key!!
+        user.setId(id)
         db_users.child(id).setValue(user.copy(id = id))
     }
 
@@ -63,9 +64,16 @@ object FirebaseDB {
             }
 
         })
-
-
-
     }
+
+    fun updateUser (user: User) {
+        // Copy the user's information into their existing stop in the database to update
+        // the RSVP Yes list.
+        val userInfo = mapOf<String, Any>("address" to user.address, "bio" to user.bio,
+            "email" to user.email, "id" to user.id, "name" to user.name, "nickname" to user.nickname,
+            "rsvpNo" to user.rsvpNo, "rsvpYes" to user.rsvpYes)
+        db_users.child(user.id).updateChildren(userInfo)
+    }
+
 
 }

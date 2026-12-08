@@ -1,5 +1,6 @@
 package com.example.grouplife11.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
@@ -43,6 +45,9 @@ import com.example.grouplife11.Event
 import com.example.grouplife11.FirebaseDB
 import com.example.grouplife11.R.drawable
 import com.example.grouplife11.Screens
+import com.example.grouplife11.User
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +70,32 @@ fun DetailScreen (
             detailEvent = e
         }
     }
+
+    // taken from home screen
+    val firebaseUser = Firebase.auth.currentUser
+    val context = LocalContext.current // Need this for making a toast :)
+    var homeUser = User()
+    val email : String?
+    // initializing name and email based on existence of user
+    if (firebaseUser != null) {
+        email = firebaseUser.email
+    } else {
+        email = ""
+    }
+
+    val userList = remember { mutableStateListOf<User>() }
+    LaunchedEffect(Unit) {
+        FirebaseDB.getUsers {
+            userList.clear()
+            userList.addAll(it)
+        }
+    }
+    for ( user in userList ) {
+        if (user.email == email) {
+            homeUser = user
+        }
+    }
+
 
     Scaffold(
         topBar = {
@@ -177,6 +208,56 @@ fun DetailScreen (
                     horizontalAlignment = Alignment.CenterHorizontally
                 ){
                     Text(text = detailEvent.description)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("RSVP:")
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(4.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = {
+                        homeUser.rsvpYesFor(detailEvent.title)
+                        Toast.makeText(context, "RSVP Successful", Toast.LENGTH_SHORT).show()
+                        navController.popBackStack()
+                    },
+                    enabled = !(homeUser.rsvpYes.contains(detailEvent.title)
+                            || homeUser.rsvpNo.contains(detailEvent.title)),
+                    colors = ButtonColors(
+                        Color.Green,
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.DarkGray,
+                        disabledContentColor = Color.White
+                    )
+                ) {
+                    Text("YES")
+                }
+                Spacer(Modifier.width(4.dp))
+                Button(
+                    onClick = {
+                        homeUser.rsvpNoFor(detailEvent.title)
+                        Toast.makeText(context, "RSVP Successful", Toast.LENGTH_SHORT).show()
+                        navController.popBackStack()
+                    },
+                    enabled = !(homeUser.rsvpNo.contains(detailEvent.title)
+                            || homeUser.rsvpYes.contains(detailEvent.title)),
+                    colors = ButtonColors(
+                        Color.Red,
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.DarkGray,
+                        disabledContentColor = Color.White
+                    )
+                ) {
+                    Text("NO")
                 }
             }
             Spacer(Modifier.height(8.dp))

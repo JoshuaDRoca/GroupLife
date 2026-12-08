@@ -113,7 +113,9 @@ fun HomeScreen (
                 ),
                 navigationIcon = {TextButton(
                     onClick = {navController.navigate(Screens.ProfileScreen.name)},
-                    Modifier.width(60.dp).height(50.dp)
+                    Modifier
+                        .width(60.dp)
+                        .height(50.dp)
                 ) {
                     Image(
                         painter = painterResource(id = drawable.account),
@@ -145,9 +147,12 @@ fun HomeScreen (
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                             .fillMaxWidth()
                             //new parameterized navigation!!
-                            .clickable {navController.navigate("${Screens.DetailScreen.name}/${event.title}")},
+                            .clickable { navController.navigate("${Screens.DetailScreen.name}/${event.title}") },
                         elevation = CardDefaults.cardElevation(4.dp),
-                        colors = CardDefaults.cardColors(Color.White),
+                        // New conditional for card colors based on User property!!!!!!!!!!!!!!
+                        colors = if(homeUser.rsvpYes.contains(event.title)) {CardDefaults.cardColors(Color.Green)}
+                                else if (homeUser.rsvpNo.contains(event.title)) {CardDefaults.cardColors(Color.Red)}
+                                else {CardDefaults.cardColors(Color.White)},
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Box (

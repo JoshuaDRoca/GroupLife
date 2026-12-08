@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import com.example.grouplife11.FirebaseDB
 import com.example.grouplife11.Screens
+import com.example.grouplife11.User
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
@@ -66,6 +68,8 @@ fun SignUp (
                 Firebase.auth.createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener { task ->
                         if (task.isSuccessful) {
+                            FirebaseDB.addUser(User("", "", "", email,
+                                "", "", mutableListOf(""), mutableListOf("")))
                             Toast.makeText(toastContext, "Signup successful", Toast.LENGTH_SHORT).show()
                             navController.navigate(Screens.StartScreen.name) {
                                 popUpTo(Screens.SignUp.name) { inclusive = true }
